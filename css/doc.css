@@ -438,11 +438,10 @@ code {
 
 .ab-skills { margin: 1.2rem 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
 .g-sec .ab-skills li {
-  margin: 0; padding: 1.1rem 1.15rem 1.15rem; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); column-gap: 0.7rem; row-gap: 0.2rem; align-items: center;
-  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: 1.1rem 1.15rem 1.15rem; display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); column-gap: 0.7rem; row-gap: 0.2rem; align-items: center;
+  /* Each cell draws its right and bottom line and reaches one line past its track, so the lines on the outer edge are clipped by the list and any count of skills closes cleanly. */
+  border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0;
 }
-.ab-skills li:nth-child(3n) { border-right: 0; }
-.ab-skills li:nth-last-child(-n + 3) { border-bottom: 0; }
 .ab-skills .ph { font-size: 1.15rem; color: var(--ink); }
 .ab-skills b { font-size: 0.93rem; font-weight: 650; color: var(--ink); letter-spacing: -0.02em; }
 .ab-skills span { grid-column: 2; font-size: 0.82rem; line-height: 1.5; color: var(--ink-3); }
@@ -454,15 +453,9 @@ code {
 @media (max-width: 760px) {
   .ab-products { grid-template-columns: minmax(0, 1fr); }
   .ab-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ab-skills li:nth-child(3n) { border-right: 1px solid var(--line); }
-  .ab-skills li:nth-child(2n) { border-right: 0; }
-  .ab-skills li:nth-last-child(-n + 3) { border-bottom: 1px solid var(--line); }
-  .ab-skills li:nth-last-child(-n + 2) { border-bottom: 0; }
 }
 @media (max-width: 30rem) {
   .ab-skills { grid-template-columns: minmax(0, 1fr); }
-  .g-sec .ab-skills li { border-right: 0; border-bottom: 1px solid var(--line); }
-  .g-sec .ab-skills li:last-child { border-bottom: 0; }
 }
 
 /* ---- Security pieces (service/security.html) ---- */
