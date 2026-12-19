@@ -5,6 +5,312 @@ window.SC4_UPDATES = {
  "plugin": [
   {
    "repo": "plugin",
+   "version": "1.3.4",
+   "date": "2026-12-15",
+   "title": "Team rules and working rules",
+   "summary": "Put your team's rules in the project and sc4sap reads them in every session. New working rules keep SAP writes on solid ground.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "Team rules: Markdown files in the project's `.sc4sap/rules/` folder are added to the context at session start and again after a compact, in file-name order, up to 12,000 characters.",
+      "Working rules in the session-start reminder: when a tool result breaks the premise of a step, stop and re-plan instead of writing to SAP. Outside a skill, one self-check (at most two rounds) comes before an SAP write. Skills that have their own QA get no extra self-check or reviewer."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.3.3",
+   "date": "2026-12-14",
+   "title": "Masked test reads keep yes / no flags readable",
+   "summary": "program-test no longer masks plain yes / no flags, so a DEV read and a production read can be compared.",
+   "sections": [
+    {
+     "type": "fixed",
+     "items": [
+      "`/sc4sap:program-test`: plain yes / no flags (one character, `X` or blank) were masked when their data element was not on the clear list, so a DEV read and a production read looked different. With MCP 4.18.0 they stay readable on ECC unless they hold personal data; gender, disability and religion fields count as personal. The answer says why each column was masked, and after `close` a read needs no mask."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "MCP server pinned to abap-mcp-adt-powerup 4.18.0."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.3.2",
+   "date": "2026-12-14",
+   "title": "SPRO extraction reads customizing tables only",
+   "summary": "SPRO extraction no longer reads business or master data, and says plainly what it skipped or cut off.",
+   "sections": [
+    {
+     "type": "fixed",
+     "items": [
+      "SPRO extraction read business and master data tables named in the catalogs, such as invoice headers, condition records and info records. Only customizing tables are read now; the rest are listed as skipped.",
+      "MM catalog: the purchasing release strategy tables were added. House bank accounts are no longer listed, since the blocklist refuses them.",
+      "A table cut off at the row limit is marked as truncated. Language-dependent tables are read in English and the system language only.",
+      "`/sc4sap:ask-consultant` says when the system has no SPRO cache yet and how to create it.",
+      "After one module is extracted again, the older merged cache no longer hides the newer data."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.3.1",
+   "date": "2026-12-11",
+   "title": "Easier to close a program-test run",
+   "summary": "A program-test run left open can now be ended straight from the message that blocks you.",
+   "sections": [
+    {
+     "type": "fixed",
+     "items": [
+      "`/sc4sap:program-test`: every refusal now names the open run, its start date and the command that closes it. `close` works without naming the run, and the skill closes the run whenever it stops. The gate still never expires by itself.",
+      "Reads of tables outside the data plan are no longer recorded in the run once the masking proof exists. They stay gated."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.3.0",
+   "date": "2026-12-11",
+   "title": "OData backend for systems without ADT (experimental)",
+   "summary": "On systems where ADT is banned, sc4sap can now read and write source through OData. ADT stays the default.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "OData source backend, experimental (`SAP_SOURCE_BACKEND=odata`): SAP-side function modules, a dispatcher branch, an install guide and a profile setting. The rule file lists which write paths are verified and which are still untested.",
+      "MCP server pinned to 4.17.0 for the new setting."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "Transport rule: a request for an object in a transportable package must name its target system. Without it the request can end up local, and the save fails with \"Operation terminated\"."
+     ]
+    },
+    {
+     "type": "fixed",
+     "items": [
+      "A folder whose name only starts with the sc4sap home folder's name is no longer treated as the home, so SAP calls from that workspace are not blocked."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.2.0",
+   "date": "2026-12-09",
+   "title": "Transport requests on older systems, and SPRO extraction fixed",
+   "summary": "Create and change transport requests through MCP even where ADT cannot (BASIS below 7.50). SPRO extraction now reads tables that really exist.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "`UpdateTransport` and a `CreateTransport` fallback: on BASIS below 7.50 both go through the function module `ZMCP_CTS_MANAGE`. They create a request, record Z / Y objects on it, and change the description, target and owner of your own open request. Tasks, other users' requests, released requests and production, test or training clients are refused, and nothing is ever released or deleted. DEV systems only, installed by hand.",
+      "ECC dispatcher: row counts, reads of dictionary views once every base table passes the read rules, and row counts of a table in another system. Reinstall `ZMCP_ADT_DISPATCH` to use them.",
+      "Quartz and Belize screen themes for the SAP screen mockups.",
+      "`SC4SAP_WORKSPACE_DIR`: clients that share one folder can each keep their own SAP system."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "MCP server pinned to 4.16.0 for row counts, blocklist checks on the base tables of views, and the transport tools."
+     ]
+    },
+    {
+     "type": "fixed",
+     "items": [
+      "SPRO extraction read tables that do not exist: it cut two characters off every `V_` name, and many catalog names were not SAP objects at all. Each name is now resolved through the DDIC first. A view is read through its base table, and a name that is neither is reported instead of read. `--check` only resolves the names. The catalogs now name real tables.",
+      "More extraction fixes: `all` picked no module, namespaced names (`/SCMTMS/…`) were dropped without a warning, refused reads showed a JSON error, and tables shaped like a TCode were skipped. On an ECC test system `all` now reads 327 of 330 tables (96 failed before)."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.1.1",
+   "date": "2026-11-25",
+   "title": "Object version history",
+   "summary": "See an object's versions and the source of any one of them, to check what a transport changed.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "`GetObjectVersions` and `GetObjectVersionSource`: the versions of a program, include, class part, interface or function module (number, date, author, transport request) and the source of one version. Read-only, approved automatically like the other read tools."
+     ]
+    },
+    {
+     "type": "fixed",
+     "items": [
+      "Dispatcher screen writes record the screen in the transport request first, so they no longer stop on the transport popup in background RFC. Screen delete now works on ECC 7.40 and S/4HANA."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "MCP server pinned to 4.16.0."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.1.0",
+   "date": "2026-11-25",
+   "title": "Relation map tours and process areas, patch mode",
+   "summary": "The relation map can walk you through a TCode step by step and lay your process model over the code. Changes to existing objects send only the lines that change.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "Patch mode: to change an existing object, skills send exact replacements (or a file) instead of retyping the whole source. Test code is never changed through a patch.",
+      "Batch reads: repeated read calls whose results a script consumes run together in one process (read tools only). The stock CBO check, the relation map and `module-to-process` use them.",
+      "S/4HANA usage reads (`GetTcodeUsage`, `GetJobUsage`) through the dispatcher, and Adobe form delete.",
+      "Clean ABAP rule: generated ABAP uses `COMMIT WORK AND WAIT` and the local date and time (`sy-datlo`, `sy-timlo`). The `create-program` check flags other forms.",
+      "`/sc4sap:cbo-relation-map` Tours tab: a tour starts at a TCode and walks through the program, what it calls, the tables it changes and reads, and other TCodes that change the same tables, drawing each step with Back / Next and arrow keys. Up to 200 tours, searchable. The side panel opens with a summary of the object. In Korean, English and Japanese.",
+      "`/sc4sap:cbo-relation-map` Process areas tab: the `module-to-process` model laid over the map, with process chains as areas, processes as lanes and tasks as steps. Each task shows the tables it changes and reads, and hand-offs between areas come from the source.",
+      "Business questions in reviews: findings about business intent are asked as questions, never fixed silently. Used by `analyze-code` and `create-program`.",
+      "`create-program` modes: hybrid (automatic, but business questions are asked) and auto (decisions are recorded). The first creation publishes its report as a private claude.ai Artifact."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "MCP server pinned to 4.15.0.",
+      "`analyze-code` team mode: the lead writes the first draft and the reviewer joins in round 2. Module consultants get read-only source tools.",
+      "Setup is On-Premise only (ECC and S/4HANA On-Premise). S/4HANA Cloud is no longer offered.",
+      "SmartForm and Adobe previews come closer to SAP's output: cell borders and colours, default field values, context code and text modules."
+     ]
+    },
+    {
+     "type": "fixed",
+     "items": [
+      "The evidence guard closes many more ways of reaching the profile folders (globs, short names, links, drive aliases, variables). Checked against 147,360 fuzz inputs with no new allow.",
+      "The blocklist hook refuses a patch that sends both a file and source."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.0.1",
+   "date": "2026-11-20",
+   "title": "The CLI as easy to follow as the web app",
+   "summary": "Newer skills ask choice questions instead of free text and show where you are. No breaking change.",
+   "sections": [
+    {
+     "type": "changed",
+     "items": [
+      "`program-test`, `uat-scenarios` and `transport-readiness` ask choice questions with a recommended first option.",
+      "`program-test` shows its plan before anything runs, progress lines (step n of 0–11), the next step by verdict, and a hint when the QA or production destination is missing.",
+      "`transport-readiness`: a CAB run gives the CTS report and the CAB notes together, as on the web.",
+      "`ops-health-check` prints the period before collecting; `adobe-preview` stops on ECC with the reason.",
+      "Docs: Getting Started lists first commands for the newer skills, and the feature list is up to date (27 agents, 31 skills, cost modes and more)."
+     ]
+    },
+    {
+     "type": "added",
+     "items": [
+      "`smartform-to-adobe` writes an HTML report: gaps and manual steps counted apart, silent gaps first. Marked beta, since output quality is still low."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "1.0.0",
+   "date": "2026-11-20",
+   "title": "1.0, the first stable release",
+   "summary": "No breaking change from 0.6.71. Lower running cost for create-program, interface testing, and AI checks against SAP.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "`create-program` cost rules: fixes are made by a direct edit or a fresh agent, only the diff is reviewed again (skipped when only minor findings were fixed), a `--fix` mode after delivery starts a new session from the handoff, and reference sources are read by Haiku. In eco mode the executors run on Sonnet.",
+      "Interface testing: a fenced test call (`IF.TEST.CALL`, not installed by default), a read-only check of the caller's test log, and an interface test report.",
+      "AI checks against SAP: `uat-scenarios` compares each step with SAP, `role-matrix` compares the document's roles with SAP, and `interface-mapping-spec` checks the DDIC objects.",
+      "Form fidelity scoring tools in the repository."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "The README in four languages, rewritten for first-time readers.",
+      "SmartForm preview: multi-page zoom, paging without a browser, headers repeated on later pages. Adobe preview: more accurate field layout and tabs.",
+      "Korean pages break lines between words; transport, CAB and cutover pages show Korean and Japanese labels; accessibility and touch fixes.",
+      "`config-to-document`: a zoom viewer for screen and flow drawings."
+     ]
+    },
+    {
+     "type": "fixed",
+     "items": [
+      "`role-matrix` reads T-code texts only for real T-codes.",
+      "ECC dispatcher: customer tables are readable under the SE16 check.",
+      "Every CSV export guards against formula injection."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "0.6.71",
+   "date": "2026-11-18",
+   "title": "Migration schedule and issue log",
+   "summary": "The data migration document gets a schedule by round, and projects get an issue log.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "Migration schedule (WBS) in the data migration document: category, owner, load tool and predecessors per object; rounds (Mock 1, Mock 2, dress rehearsal, cutover by default) with extract, cleanse, load, validate and sign-off dates and status; a dependency check for loops, bad dates and order; an add-only `/wbs` write-back.",
+      "Issue log in the project: priority, four statuses, affected WBS rows and resolution, in the project page and the Excel export. Open issues are counted in the weekly status and the portfolio."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "`program-test`: whether to use production data is your choice per run; the masked probe and the per-table consent stay. During a run, remote reads use only the run's own destination, and dev runs get none.",
+      "SmartForm preview: decimal tab stops and more. Adobe preview: long lines break over pages the way ADS does."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
+   "version": "0.6.70",
+   "date": "2026-11-17",
+   "title": "program-test: test a program before the transport",
+   "summary": "A new skill tests a DEV program with masked real data before it is transported. Form previews come closer to SAP's own print.",
+   "sections": [
+    {
+     "type": "added",
+     "items": [
+      "`/sc4sap:program-test`: cases and expected values are fixed first, test rows are read from DEV or QA with server-side masking (production locked), and they are injected as test doubles into a `$TMP` ABAP Unit harness. Each case gets a verdict, and mutants and a tampered copy must fail. The evidence guard denies reads of the mask key and the profiles folder.",
+      "Form fidelity: a score of a form print against SAP's PDF. The SmartForm preview prints several pages, and the Adobe preview follows layout rules measured on ADS.",
+      "SmartForm → Adobe correction: fixes applied after SAP's migration (dates, bindings, offsets, fonts, row heights), generated from rules.",
+      "`config-to-document --kb-notes`: reviewed templates for the consultant notes, with no LLM tokens."
+     ]
+    },
+    {
+     "type": "changed",
+     "items": [
+      "Blocklist `off` tier, for systems where SE16 authority already restricts reads. Credential tables stay closed, but user change history and database views over credential tables are not covered.",
+      "`GetStandardText` is DEV-only.",
+      "MCP server pinned to 4.14.0.",
+      "The public repository uses generic demo names instead of customer object names."
+     ]
+    }
+   ]
+  },
+  {
+   "repo": "plugin",
    "version": "0.6.69",
    "date": "2026-11-17",
    "title": "SmartForm to Adobe conversion and S/4 RAP objects",
