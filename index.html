@@ -37,12 +37,11 @@
 
 <!-- Pretendard for Korean and Latin, Pretendard JP for Japanese. Both are
      dynamic subsets, so a page only downloads the glyphs it renders. -->
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-jp-dynamic-subset.min.css" />
+<link rel="stylesheet" href="/fonts/pretendard/1.3.9/pretendardvariable-dynamic-subset.css" />
+<link rel="stylesheet" href="/fonts/pretendard-jp/1.3.9/pretendardvariable-jp-dynamic-subset.css" />
 <!-- IBM Plex Mono only, for commands and object names. -->
 <link rel="stylesheet" href="css/fonts.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+<link rel="stylesheet" href="/fonts/phosphor/2.1.1/regular/style.css" />
 <link rel="stylesheet" href="css/n.css" />
 <link rel="stylesheet" href="css/scroll-film.css" />
 
@@ -704,7 +703,7 @@
 <!-- The thinking orb in the spec window's working state, as the demo draws
      it (motion/spec_b.html). If the engine cannot load, the dotted spinner stays. -->
 <script type="module">
-import { resolvePreset, MODE_DRAWS } from 'https://cdn.jsdelivr.net/npm/thinking-orbs@0.3.2/dist/engine.es.js';
+import { resolvePreset, MODE_DRAWS } from '/js/vendor/thinking-orbs/0.3.2/engine.es.js';
 const win = document.querySelector('.spec-win');
 const cv = win && win.querySelector('.dx-orb');
 const ctx = cv && cv.getContext('2d');
@@ -729,7 +728,7 @@ if (ctx) {
 // Liquid-metal rims (hero prompt bar, spec badge, the SC4SAP bar). Settings follow the
 // LiquidMetalButton component; the circle shape is fitted to cover so it
 // spans the whole width of the bar instead of only its middle.
-import { ShaderMount, liquidMetalFragmentShader, ShaderFitOptions } from 'https://cdn.jsdelivr.net/npm/@paper-design/shaders@0.0.81/+esm';
+import { ShaderMount, liquidMetalFragmentShader, ShaderFitOptions } from '/js/vendor/paper-design-shaders/0.0.81/shaders.esm.js';
 const SPEED = 0.6;
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   for (const rim of document.querySelectorAll('.metal-rim')) {
