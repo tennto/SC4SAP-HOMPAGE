@@ -19,8 +19,9 @@
 }
 
 .film {
-  /* Scroll length is the film's speed: longer plays slower. */
-  --film-scroll: 2400svh;
+  /* Scroll length is the film's speed: longer plays slower. Cut down in
+     proportion now that only the opening and the closing shot play. */
+  --film-scroll: 580svh;
   --film-fade: 420ms;
   /* Headline size, as a share of the original. */
   --film-title-scale: 0.8;
