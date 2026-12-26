@@ -49,6 +49,34 @@
      taller; see zoomed(). */
   var CUT_AT = PL_FRAME + 216;
 
+  /* Only the opening and the closing shot are played: the frames from the
+     end of the opening up to SKIP_TO (developer, consultant, maintenance,
+     project leader, its cards and the mascot's turn) are left out, neither
+     fetched nor shown. The closing shot joins where the mascot faces front
+     and steps forward. The opening ends on empty black; the closing shot
+     fades in from black over FADE_IN frames. "v" below is a frame of the film as played, with
+     the gap closed; "source" frames are the sequence's own numbers. */
+  /* The opening has gone fully black by frame 230; most of that black tail
+     is cut too, leaving a short breath before the fade. */
+  var SKIP_FROM = 238;
+  var SKIP_TO = 1244;
+  var SKIP_N = SKIP_TO - SKIP_FROM;
+  /* Frames as played, with the gap closed. */
+  var PLAYED = FRAMES - SKIP_N;
+  /* Played through, the closing shot fades in from black over FADE_MS, in
+     time rather than frames, eased at both ends; scrubbed by hand, it fades
+     over its first FADE_IN frames instead. It plays at CLOSE_SPEED, slower
+     than the film around it, so the step forward reads as a gentle arrival. */
+  var FADE_IN = 24;
+  var FADE_MS = 1400;
+  var CLOSE_SPEED = 1.05;
+  var fadeStart = 0;
+  var blackout = 0;
+  function easeInOut(p) { return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+  function inSkip(f) { return f >= SKIP_FROM && f < SKIP_TO; }
+  function v2s(v) { return v < SKIP_FROM ? v : v + SKIP_N; }
+  function s2v(f) { return f < SKIP_FROM ? f : f >= SKIP_TO ? f - SKIP_N : SKIP_FROM; }
+
   /* Seconds into the film at frame f, and frames a second there. */
   var segStart = [0];
   for (var s = 1; s < SEGMENTS.length; s++) {
@@ -251,8 +279,14 @@
     loadStart = performance.now();
     if (location.protocol === 'file:') { loadFiles(); return; }
     var next = 0;
+    for (var sk = SKIP_FROM; sk < SKIP_TO; sk++) if (!loaded[sk]) arrive(sk);
 
+    function packSkipped(k) {
+      var to = k + 1 < PACKS.length ? PACKS[k + 1] : FRAMES;
+      return PACKS[k] >= SKIP_FROM && to <= SKIP_TO;
+    }
     function pump() {
+      while (next < PACKS.length && packSkipped(next)) next++;
       if (next < PACKS.length) getPack(next++, 0);
     }
 
@@ -318,7 +352,9 @@
      createImageBitmap decodes just the same. */
   function loadFiles() {
     var next = 0;
+    for (var sk = SKIP_FROM; sk < SKIP_TO; sk++) if (!loaded[sk]) arrive(sk);
     function pump() {
+      if (next === SKIP_FROM) next = SKIP_TO;
       if (next >= FRAMES) return;
       var i = next++, img = new Image();
       img.onload = function () { blobs[i] = img; bytesIn += FRAME_BYTES[i]; arrive(i); pump(); };
@@ -344,8 +380,11 @@
   function keepDecoded(b) {
     var lo = b - 2, hi = b + DECODE_AHEAD;
     var waving = b >= WAVE[0] - DECODE_AHEAD;
-    function keep(i) { return (i >= lo && i <= hi) || (waving && i >= WAVE[0]); }
+    /* Nearing the gap, the frames after it are the ones coming next. */
+    var leap = b < SKIP_FROM && hi >= SKIP_FROM ? hi - SKIP_FROM : -1;
+    function keep(i) { return (i >= lo && i <= hi) || (waving && i >= WAVE[0]) || (leap >= 0 && i >= SKIP_TO && i <= SKIP_TO + leap); }
     for (var i = Math.max(0, lo); i <= Math.min(FRAMES - 1, hi); i++) decode(i);
+    if (leap >= 0) for (var g = SKIP_TO; g <= SKIP_TO + leap; g++) decode(g);
     if (waving) for (var w = WAVE[0]; w <= WAVE[1]; w++) decode(w);
     held = held.filter(function (j) {
       if (keep(j)) return true;
@@ -385,7 +424,7 @@
   var due = null;
   function dueTimes() {
     due = [0];
-    for (var f = 1; f < FRAMES; f++) due.push(due[f - 1] + 1 / (fpsAt(f - 1) * speedAt(f - 1)));
+    for (var f = 1; f < FRAMES; f++) due.push(due[f - 1] + (inSkip(f - 1) ? 0 : 1 / (fpsAt(f - 1) * speedAt(f - 1))));
   }
 
   /* Whether the film can start now and play to its end without waiting
@@ -583,6 +622,12 @@
     }
     if (r.feather) ctx.drawImage(featherMask(closeShot(index) ? FEATHER_CLOSE : FEATHER), r.x, r.y, r.w, r.h);
     else fadeEdges(0, r.y, cw, r.h);
+    if (blackout > 0 && index >= SKIP_TO) {
+      ctx.globalAlpha = blackout;
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.globalAlpha = 1;
+    }
 
     if (r.scene) {
       var edge = (r.x + r.w * r.scene.text) / cw;
@@ -685,6 +730,7 @@
   ];
 
   function speedAt(frame) {
+    if (frame >= SKIP_TO) return CLOSE_SPEED;
     if (frame < OPENING_FRAMES) return OPENING_SPEED;
     if (frame < MT_FROM) return DC_SPEED;
     return PLAY_SPEED;
@@ -724,14 +770,14 @@
       window.scrollTo({ top: top, behavior: 'instant' });
       return;
     }
-    var distance = (box.height - stage.clientHeight) * FILM_END * end / (FRAMES - 1);
+    var distance = (box.height - stage.clientHeight) * FILM_END * s2v(end) / (PLAYED - 1);
     window.scrollTo({ top: box.top + window.scrollY + distance, behavior: 'instant' });
   }
 
   /* The chapter the scroll position sits in, if a pull down should play it. */
   function chapterAhead() {
     if (!pinned || done) return null;
-    var at = Math.min(progress() / FILM_END, 1) * (FRAMES - 1);
+    var at = v2s(Math.min(progress() / FILM_END, 1) * (PLAYED - 1));
     for (var k = 0; k < CHAPTERS.length; k++) {
       var from = k ? CHAPTERS[k - 1].end : 0;
       if (at >= from - 0.5 && at < CHAPTERS[k].end - 0.5) return CHAPTERS[k];
@@ -798,7 +844,7 @@
     lastTick = now;
     var box = root.getBoundingClientRect();
     setPinned(box.top <= 0 && box.bottom >= stage.clientHeight);
-    var target = Math.min(progress() / FILM_END, 1) * (FRAMES - 1);
+    var target = v2s(Math.min(progress() / FILM_END, 1) * (PLAYED - 1));
 
     /* At the top of the page the film plays as soon as it can play
        through (canStart), without waiting for a scroll. Once per visit. */
@@ -818,14 +864,21 @@
       /* Should a frame still be on its way (a slower line than measured,
          or a pull down before canStart), play waits at it rather than
          skipping past it. */
-      current = reachable(current, current + Math.min(elapsed, 100) / 1000 * fpsAt(current) * speedAt(current));
+      var step = current + Math.min(elapsed, 100) / 1000 * fpsAt(current) * speedAt(current);
+      /* Across the gap in one leap, once the far side has arrived. */
+      if (step >= SKIP_FROM && current < SKIP_TO) {
+        if (loaded[SKIP_TO]) { current = SKIP_TO; fadeStart = now; }
+      }
+      else current = reachable(current, step);
       if (current >= playing.end) {
         current = playing.end;
         finishChapter(box);
       }
     } else {
-      current += (target - current) * (1 - Math.exp(-elapsed / SMOOTH_MS));
-      if (Math.abs(target - current) < 0.05) current = target;
+      /* Eased in played frames, so a scrub never runs through the gap. */
+      var cv = s2v(current), tv = s2v(target);
+      cv += (tv - cv) * (1 - Math.exp(-elapsed / SMOOTH_MS));
+      current = Math.abs(tv - cv) < 0.05 ? target : v2s(cv);
     }
 
     /* Between two frames, both are drawn, blended by how far along it is.
@@ -860,6 +913,17 @@
       waveClock = 0;
     }
 
+    /* How much black still lies over the closing shot. */
+    var fadeWas = blackout;
+    if (fadeStart && now - fadeStart < FADE_MS) {
+      blackout = 1 - easeInOut((now - fadeStart) / FADE_MS);
+    } else {
+      fadeStart = 0;
+      blackout = !playing && current >= SKIP_TO && current < SKIP_TO + FADE_IN
+        ? 1 - easeInOut((current - SKIP_TO) / FADE_IN) : 0;
+    }
+    if (blackout !== fadeWas) dirty = true;
+
     if (mix === 1) { base = after; after = base + 1; mix = 0; }
     keepDecoded(base);
     var show = bitmaps[base] ? base : nearest(base);
@@ -889,7 +953,7 @@
       running = true;
       lastTick = 0;
       /* Coming back from afar should not play the distance as a rewind. */
-      current = Math.min(progress() / FILM_END, 1) * (FRAMES - 1);
+      current = v2s(Math.min(progress() / FILM_END, 1) * (PLAYED - 1));
       /* Back at the top of the page, unplayed (say, a window narrowed to a
          phone's width mid-film and widened again): play it from there. */
       if (!done && window.scrollY === 0) autoStart = true;
